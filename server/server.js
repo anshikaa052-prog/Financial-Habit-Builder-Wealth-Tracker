@@ -6,6 +6,7 @@ require("dotenv").config();
 
 const connectDB = require("./config/db");
 const authRoutes = require("./routes/authRoutes");
+const incomeRoutes = require("./routes/incomeRoutes");
 
 const app = express();
 
@@ -26,6 +27,9 @@ app.get("/api/health", (req, res) => {
 
 // Authentication Routes
 app.use("/api/auth", authRoutes);
+
+// Income Routes
+app.use("/api/income", incomeRoutes);
 
 // Start Server
 const PORT = process.env.PORT || 5000;

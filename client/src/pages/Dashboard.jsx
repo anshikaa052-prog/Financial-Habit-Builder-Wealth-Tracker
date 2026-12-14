@@ -184,6 +184,26 @@ const Dashboard = () => {
                 </p>
               </div>
             </section>
+              
+<section className="mt-8 rounded-2xl border border-gray-100 bg-white p-6 shadow-sm">
+  <div className="flex flex-wrap items-center justify-between gap-4">
+    <div>
+      <h3 className="text-lg font-bold text-gray-900">
+        Income Management
+      </h3>
+      <p className="mt-1 text-sm text-gray-500">
+        Add, view, edit and manage your income records.
+      </p>
+    </div>
+
+    <a
+      href="/income"
+      className="rounded-lg bg-green-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-green-700"
+    >
+      Manage Income →
+    </a>
+  </div>
+</section>
 
             <section className="mt-8 rounded-2xl bg-white p-6 shadow-sm">
               <div className="flex items-center justify-between">
