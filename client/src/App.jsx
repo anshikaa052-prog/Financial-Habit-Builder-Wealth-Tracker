@@ -8,6 +8,7 @@ import Onboarding from "./pages/Onboarding";
 import Income from "./pages/Income";
 import ProtectedRoute from "./routes/ProtectedRoute";
 import Expense from "./pages/Expense";
+import Habits from "./pages/Habits";
 
 function App() {
   return (
@@ -22,6 +23,7 @@ function App() {
         <Route path="/onboarding" element={<Onboarding />} />
         <Route path="/income" element={<Income />} />
         <Route path="/expense" element={<Expense />} />
+        <Route path="/habits" element={<Habits />} />
       </Route>
 
       <Route path="*" element={<Navigate to="/login" replace />} />
