@@ -8,6 +8,7 @@ const Dashboard = () => {
 
   const [profile, setProfile] = useState(user || {});
   const [summary, setSummary] = useState(null);
+  const [netWorth, setNetWorth] = useState(null);
   const [loading, setLoading] = useState(true);
   const [summaryError, setSummaryError] = useState("");
 
@@ -17,6 +18,7 @@ const Dashboard = () => {
         const results = await Promise.allSettled([
           api.get("/auth/profile"),
           api.get("/summary/monthly"),
+          api.get("/net-worth/overview"),
         ]);
 
         if (results[0].status === "fulfilled") {
@@ -27,7 +29,10 @@ const Dashboard = () => {
           setSummary(results[1].value.data);
         } else {
           setSummaryError("Unable to load monthly financial summary.");
-          console.error("Summary fetch failed:", results[1].reason);
+        }
+
+        if (results[2].status === "fulfilled") {
+          setNetWorth(results[2].value.data.summary);
         }
       } catch (error) {
         console.error("Dashboard fetch failed:", error);
@@ -64,30 +69,24 @@ const Dashboard = () => {
       title: "Monthly Income",
       value: formatCurrency(totalIncome),
       description: "Actual income this month",
-      icon: "💰",
       color: "bg-green-50 text-green-700",
     },
     {
       title: "Monthly Expenses",
       value: formatCurrency(totalExpenses),
       description: "Total spending this month",
-      icon: "💳",
       color: "bg-red-50 text-red-700",
     },
     {
       title: "Net Savings",
       value: formatCurrency(netSavings),
       description: "Income minus expenses",
-      icon: "🏦",
-      color: netSavings >= 0
-        ? "bg-blue-50 text-blue-700"
-        : "bg-red-50 text-red-700",
+      color: "bg-blue-50 text-blue-700",
     },
     {
       title: "Savings Rate",
       value: `${savingsRate}%`,
       description: "Percentage of income saved",
-      icon: "📈",
       color: "bg-amber-50 text-amber-700",
     },
   ];
@@ -109,7 +108,7 @@ const Dashboard = () => {
 
             <button
               onClick={logout}
-              className="rounded-lg bg-red-500 px-4 py-2 text-sm font-semibold text-white transition hover:bg-red-600"
+              className="rounded-lg bg-red-500 px-4 py-2 text-sm font-semibold text-white hover:bg-red-600"
             >
               Logout
             </button>
@@ -145,15 +144,11 @@ const Dashboard = () => {
                   title: "Planned Monthly Income",
                   value: formatCurrency(monthlyIncome),
                   description: "Your expected monthly income",
-                  icon: "💵",
-                  color: "bg-green-50 text-green-700",
                 },
                 {
                   title: "Savings Target",
                   value: formatCurrency(savingsTarget),
                   description: "Your monthly savings goal",
-                  icon: "🎯",
-                  color: "bg-blue-50 text-blue-700",
                 },
                 {
                   title: "Financial Goal",
@@ -161,35 +156,23 @@ const Dashboard = () => {
                     ? profile.financialGoal.replaceAll("-", " ")
                     : "Not selected",
                   description: "Your primary financial goal",
-                  icon: "📈",
-                  color: "bg-amber-50 text-amber-700",
                 },
                 {
                   title: "Risk Tolerance",
                   value: profile?.riskTolerance || "Not selected",
                   description: "Your investment risk preference",
-                  icon: "🛡️",
-                  color: "bg-purple-50 text-purple-700",
                 },
               ].map((card) => (
                 <div
                   key={card.title}
                   className="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm"
                 >
-                  <div className="flex items-center justify-between">
-                    <p className="text-sm font-medium text-gray-500">
-                      {card.title}
-                    </p>
-
-                    <span className={`rounded-xl p-3 ${card.color}`}>
-                      {card.icon}
-                    </span>
-                  </div>
-
+                  <p className="text-sm font-medium text-gray-500">
+                    {card.title}
+                  </p>
                   <h3 className="mt-5 text-2xl font-bold capitalize text-gray-900">
                     {card.value}
                   </h3>
-
                   <p className="mt-2 text-xs text-gray-500">
                     {card.description}
                   </p>
@@ -197,17 +180,15 @@ const Dashboard = () => {
               ))}
             </section>
 
-            {/* Monthly Financial Summary */}
+            {/* Monthly Summary */}
             <section className="mt-10">
               <div className="mb-5">
                 <p className="text-sm font-medium text-green-600">
                   MONTHLY REPORT
                 </p>
-
                 <h3 className="mt-1 text-2xl font-bold text-gray-900">
                   {summary?.month || "Monthly"} Financial Summary
                 </h3>
-
                 <p className="mt-1 text-sm text-gray-500">
                   Your actual income, expenses and savings.
                 </p>
@@ -224,20 +205,12 @@ const Dashboard = () => {
                       key={card.title}
                       className="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm"
                     >
-                      <div className="flex items-center justify-between">
-                        <p className="text-sm font-medium text-gray-500">
-                          {card.title}
-                        </p>
-
-                        <span className={`rounded-xl p-3 ${card.color}`}>
-                          {card.icon}
-                        </span>
-                      </div>
-
+                      <p className="text-sm font-medium text-gray-500">
+                        {card.title}
+                      </p>
                       <h3 className="mt-5 text-2xl font-bold text-gray-900">
                         {card.value}
                       </h3>
-
                       <p className="mt-2 text-xs text-gray-500">
                         {card.description}
                       </p>
@@ -247,22 +220,18 @@ const Dashboard = () => {
               )}
             </section>
 
-            {/* Savings Progress and Category Breakdown */}
+            {/* Savings and Expenses */}
             <section className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-2">
               <div className="rounded-2xl bg-white p-6 shadow-sm">
                 <h3 className="text-lg font-bold text-gray-900">
                   Savings Overview
                 </h3>
-
                 <p className="mt-1 text-sm text-gray-500">
                   Your actual savings compared with your target.
                 </p>
 
-                <div className="mt-7 flex items-center justify-between text-sm">
-                  <span className="text-gray-500">
-                    Actual Savings
-                  </span>
-
+                <div className="mt-7 flex justify-between text-sm">
+                  <span className="text-gray-500">Actual Savings</span>
                   <span className="font-semibold text-gray-900">
                     {formatCurrency(netSavings)}
                   </span>
@@ -270,7 +239,7 @@ const Dashboard = () => {
 
                 <div className="mt-3 h-3 overflow-hidden rounded-full bg-gray-100">
                   <div
-                    className="h-full rounded-full bg-green-500 transition-all"
+                    className="h-full rounded-full bg-green-500"
                     style={{ width: `${savingsProgress}%` }}
                   />
                 </div>
@@ -291,21 +260,14 @@ const Dashboard = () => {
                 <h3 className="text-lg font-bold text-gray-900">
                   Category-wise Expenses
                 </h3>
-
                 <p className="mt-1 text-sm text-gray-500">
                   See where your money is going this month.
                 </p>
 
                 {categoryBreakdown.length === 0 ? (
-                  <div className="py-10 text-center">
-                    <p className="text-3xl">📊</p>
-                    <p className="mt-3 font-semibold text-gray-700">
-                      No expenses yet
-                    </p>
-                    <p className="mt-1 text-sm text-gray-500">
-                      Your expense categories will appear here.
-                    </p>
-                  </div>
+                  <p className="py-10 text-center text-gray-500">
+                    No expenses yet. Your expense categories will appear here.
+                  </p>
                 ) : (
                   <div className="mt-6 space-y-5">
                     {categoryBreakdown.map((item) => {
@@ -316,11 +278,10 @@ const Dashboard = () => {
 
                       return (
                         <div key={item.category}>
-                          <div className="mb-2 flex items-center justify-between gap-3 text-sm">
+                          <div className="mb-2 flex justify-between text-sm">
                             <span className="font-medium text-gray-700">
                               {item.category}
                             </span>
-
                             <span className="font-semibold text-gray-900">
                               {formatCurrency(item.total)}
                             </span>
@@ -344,108 +305,120 @@ const Dashboard = () => {
               </div>
             </section>
 
-            {/* Income and Expense Management */}
-            <section className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-2">
-              <div className="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm">
-                <h3 className="text-lg font-bold text-gray-900">
-                  Income Management
-                </h3>
-
-                <p className="mt-1 text-sm text-gray-500">
-                  Add, view, edit and manage your income records.
-                </p>
+            {/* Net Worth Overview */}
+            <section className="mt-8 rounded-2xl border border-gray-100 bg-white p-6 shadow-sm">
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <div>
+                  <p className="text-sm font-medium text-green-600">
+                    YOUR WEALTH
+                  </p>
+                  <h3 className="mt-1 text-2xl font-bold text-gray-900">
+                    Net Worth Overview
+                  </h3>
+                  <p className="mt-1 text-sm text-gray-500">
+                    Your assets minus your remaining liabilities.
+                  </p>
+                </div>
 
                 <a
-                  href="/income"
-                  className="mt-5 inline-block rounded-lg bg-green-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-green-700"
+                  href="/net-worth"
+                  className="rounded-lg bg-green-600 px-5 py-3 text-sm font-semibold text-white hover:bg-green-700"
                 >
-                  Manage Income →
+                  Manage Net Worth →
                 </a>
               </div>
 
-              <div className="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm">
-                <h3 className="text-lg font-bold text-gray-900">
-                  Expense Management
-                </h3>
+              <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
+                <div className="rounded-xl bg-green-50 p-5">
+                  <p className="text-sm text-green-700">Total Assets</p>
+                  <p className="mt-2 text-xl font-bold text-green-800">
+                    {formatCurrency(netWorth?.totalAssets)}
+                  </p>
+                </div>
 
-                <p className="mt-1 text-sm text-gray-500">
-                  Add, view, edit and manage your expenses.
-                </p>
+                <div className="rounded-xl bg-red-50 p-5">
+                  <p className="text-sm text-red-700">Total Liabilities</p>
+                  <p className="mt-2 text-xl font-bold text-red-800">
+                    {formatCurrency(netWorth?.totalLiabilities)}
+                  </p>
+                </div>
 
-                <a
-                  href="/expense"
-                  className="mt-5 inline-block rounded-lg bg-red-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-red-700"
-                >
-                  Manage Expenses →
-                </a>
+                <div className="rounded-xl bg-blue-50 p-5">
+                  <p className="text-sm text-blue-700">Net Worth</p>
+                  <p className="mt-2 text-xl font-bold text-blue-800">
+                    {formatCurrency(netWorth?.netWorth)}
+                  </p>
+                </div>
               </div>
             </section>
-               {/* Habit Management */}
-<section className="mt-6 rounded-2xl border border-gray-100 bg-white p-6 shadow-sm">
-  <h3 className="text-lg font-bold text-gray-900">
-    Habit Management
-  </h3>
 
-  <p className="mt-1 text-sm text-gray-500">
-    Create daily habits, track your consistency and build completion streaks.
-  </p>
-
-  <a
-    href="/habits"
-    className="mt-5 inline-block rounded-lg bg-green-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-green-700"
-  >
-    Manage Habits →
-  </a>
-</section>
-                  
-{/* Financial Goals Management */}
-<section className="mt-6 rounded-2xl border border-gray-100 bg-white p-6 shadow-sm">
-  <h3 className="text-lg font-bold text-gray-900">
-    Financial Goals Management
-  </h3>
-
-  <p className="mt-1 text-sm text-gray-500">
-    Set savings targets, add contributions and track your financial goals.
-  </p>
-
-  <a
-    href="/goals"
-    className="mt-5 inline-block rounded-lg bg-blue-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-blue-700"
-  >
-    Manage Financial Goals →
-  </a>
-
-
-{/* Asset Management */}
-<section className="mt-6 rounded-2xl border border-gray-100 bg-white p-6 shadow-sm">
-  <h3 className="text-lg font-bold text-gray-900">
-    Asset Management
-  </h3>
-
-  <p className="mt-1 text-sm text-gray-500">
-    Track your cash, bank balance, stocks, mutual funds, gold and property.
-  </p>
-
-  <a
-    href="/assets"
-    className="mt-5 inline-block rounded-lg bg-green-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-green-700"
-  >
-    Manage Assets →
-  </a>
-</section>
-
-</section>
+            {/* Management Links */}
+            <section className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-2">
+              {[
+                {
+                  title: "Income Management",
+                  description: "Add, view, edit and manage your income records.",
+                  link: "/income",
+                  button: "Manage Income →",
+                  color: "bg-green-600 hover:bg-green-700",
+                },
+                {
+                  title: "Expense Management",
+                  description: "Add, view, edit and manage your expenses.",
+                  link: "/expense",
+                  button: "Manage Expenses →",
+                  color: "bg-red-600 hover:bg-red-700",
+                },
+                {
+                  title: "Habit Management",
+                  description: "Create daily habits and track your consistency.",
+                  link: "/habits",
+                  button: "Manage Habits →",
+                  color: "bg-green-600 hover:bg-green-700",
+                },
+                {
+                  title: "Financial Goals Management",
+                  description: "Set savings targets and track your financial goals.",
+                  link: "/goals",
+                  button: "Manage Financial Goals →",
+                  color: "bg-blue-600 hover:bg-blue-700",
+                },
+                {
+                  title: "Asset Management",
+                  description: "Track cash, bank balance, stocks, gold and property.",
+                  link: "/assets",
+                  button: "Manage Assets →",
+                  color: "bg-green-600 hover:bg-green-700",
+                },
+              ].map((card) => (
+                <div
+                  key={card.title}
+                  className="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm"
+                >
+                  <h3 className="text-lg font-bold text-gray-900">
+                    {card.title}
+                  </h3>
+                  <p className="mt-1 text-sm text-gray-500">
+                    {card.description}
+                  </p>
+                  <a
+                    href={card.link}
+                    className={`mt-5 inline-block rounded-lg px-5 py-3 text-sm font-semibold text-white ${card.color}`}
+                  >
+                    {card.button}
+                  </a>
+                </div>
+              ))}
+            </section>
 
             {/* Wealth Journey */}
             <section className="mt-8 rounded-2xl bg-green-600 p-6 text-white shadow-sm">
               <p className="text-sm text-green-100">
                 YOUR WEALTH JOURNEY
               </p>
-
               <h3 className="mt-3 text-2xl font-bold">
                 Small Steps, Big Growth!
               </h3>
-
               <p className="mt-3 max-w-2xl text-sm leading-6 text-green-50">
                 Build consistent financial habits, monitor your spending
                 and work towards your financial goals every day.

@@ -10,6 +10,7 @@ import Expense from "./pages/Expense";
 import Habits from "./pages/Habits";
 import Goals from "./pages/Goals";
 import Assets from "./pages/Assets";
+import NetWorth from "./pages/NetWorth";
 import ProtectedRoute from "./routes/ProtectedRoute";
 
 function App() {
@@ -28,6 +29,7 @@ function App() {
         <Route path="/habits" element={<Habits />} />
         <Route path="/goals" element={<Goals />} />
         <Route path="/assets" element={<Assets />} />
+        <Route path="/net-worth" element={<NetWorth />} />
       </Route>
 
       <Route path="*" element={<Navigate to="/login" replace />} />
