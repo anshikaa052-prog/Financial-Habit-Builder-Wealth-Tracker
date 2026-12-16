@@ -10,6 +10,7 @@ const incomeRoutes = require("./routes/incomeRoutes");
 const expenseRoutes = require("./routes/expenseRoutes");
 const summaryRoutes = require("./routes/summaryRoutes");
 const habitRoutes = require("./routes/habitRoutes");
+const goalRoutes = require("./routes/goalRoutes");
 
 const app = express();
 
@@ -45,6 +46,9 @@ app.use("/api/summary", summaryRoutes);
 
 // Habit Management Routes
 app.use("/api/habits", habitRoutes);
+
+// Financial Goals Routes
+app.use("/api/goals", goalRoutes);
 
 const startServer = async () => {
   await connectDB();

@@ -397,6 +397,24 @@ const Dashboard = () => {
     Manage Habits →
   </a>
 </section>
+                  
+{/* Financial Goals Management */}
+<section className="mt-6 rounded-2xl border border-gray-100 bg-white p-6 shadow-sm">
+  <h3 className="text-lg font-bold text-gray-900">
+    Financial Goals Management
+  </h3>
+
+  <p className="mt-1 text-sm text-gray-500">
+    Set savings targets, add contributions and track your financial goals.
+  </p>
+
+  <a
+    href="/goals"
+    className="mt-5 inline-block rounded-lg bg-blue-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-blue-700"
+  >
+    Manage Financial Goals →
+  </a>
+</section>
 
             {/* Wealth Journey */}
             <section className="mt-8 rounded-2xl bg-green-600 p-6 text-white shadow-sm">
