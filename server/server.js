@@ -11,6 +11,7 @@ const expenseRoutes = require("./routes/expenseRoutes");
 const summaryRoutes = require("./routes/summaryRoutes");
 const habitRoutes = require("./routes/habitRoutes");
 const goalRoutes = require("./routes/goalRoutes");
+const assetRoutes = require("./routes/assetRoutes");
 
 const app = express();
 
@@ -38,9 +39,6 @@ app.use("/api/income", incomeRoutes);
 // Expense Routes
 app.use("/api/expense", expenseRoutes);
 
-// Start Server
-const PORT = process.env.PORT || 5000;
-
 // Monthly Summary Routes
 app.use("/api/summary", summaryRoutes);
 
@@ -49,6 +47,11 @@ app.use("/api/habits", habitRoutes);
 
 // Financial Goals Routes
 app.use("/api/goals", goalRoutes);
+
+// Asset Management Routes
+app.use("/api/assets", assetRoutes);
+
+const PORT = process.env.PORT || 5000;
 
 const startServer = async () => {
   await connectDB();

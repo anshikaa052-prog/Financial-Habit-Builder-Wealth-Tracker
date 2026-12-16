@@ -414,6 +414,26 @@ const Dashboard = () => {
   >
     Manage Financial Goals →
   </a>
+
+
+{/* Asset Management */}
+<section className="mt-6 rounded-2xl border border-gray-100 bg-white p-6 shadow-sm">
+  <h3 className="text-lg font-bold text-gray-900">
+    Asset Management
+  </h3>
+
+  <p className="mt-1 text-sm text-gray-500">
+    Track your cash, bank balance, stocks, mutual funds, gold and property.
+  </p>
+
+  <a
+    href="/assets"
+    className="mt-5 inline-block rounded-lg bg-green-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-green-700"
+  >
+    Manage Assets →
+  </a>
+</section>
+
 </section>
 
             {/* Wealth Journey */}
