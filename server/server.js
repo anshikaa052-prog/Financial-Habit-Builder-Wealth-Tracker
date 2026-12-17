@@ -13,6 +13,7 @@ const habitRoutes = require("./routes/habitRoutes");
 const goalRoutes = require("./routes/goalRoutes");
 const assetRoutes = require("./routes/assetRoutes");
 const netWorthRoutes = require("./routes/netWorthRoutes");
+const investmentRoutes = require("./routes/investmentRoutes");
 
 const app = express();
 
@@ -38,6 +39,7 @@ app.use("/api/habits", habitRoutes);
 app.use("/api/goals", goalRoutes);
 app.use("/api/assets", assetRoutes);
 app.use("/api/net-worth", netWorthRoutes);
+app.use("/api/investments", investmentRoutes);
 
 const PORT = process.env.PORT || 5000;
 

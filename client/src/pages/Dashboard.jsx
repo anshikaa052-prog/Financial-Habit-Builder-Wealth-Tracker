@@ -1,4 +1,4 @@
-
+﻿
 import { useEffect, useState } from "react";
 import { useAuth } from "../context/AuthContext";
 import api from "../services/api";
@@ -9,6 +9,7 @@ const Dashboard = () => {
   const [profile, setProfile] = useState(user || {});
   const [summary, setSummary] = useState(null);
   const [netWorth, setNetWorth] = useState(null);
+  const [investmentSummary, setInvestmentSummary] = useState(null);
   const [loading, setLoading] = useState(true);
   const [summaryError, setSummaryError] = useState("");
 
@@ -19,6 +20,7 @@ const Dashboard = () => {
           api.get("/auth/profile"),
           api.get("/summary/monthly"),
           api.get("/net-worth/overview"),
+          api.get("/investments"),
         ]);
 
         if (results[0].status === "fulfilled") {
@@ -33,6 +35,9 @@ const Dashboard = () => {
 
         if (results[2].status === "fulfilled") {
           setNetWorth(results[2].value.data.summary);
+        }
+        if (results[3].status === "fulfilled") {
+          setInvestmentSummary(results[3].value.data.summary);
         }
       } catch (error) {
         console.error("Dashboard fetch failed:", error);
@@ -324,7 +329,7 @@ const Dashboard = () => {
                   href="/net-worth"
                   className="rounded-lg bg-green-600 px-5 py-3 text-sm font-semibold text-white hover:bg-green-700"
                 >
-                  Manage Net Worth →
+                  Manage Net Worth â†’
                 </a>
               </div>
 
@@ -352,6 +357,52 @@ const Dashboard = () => {
               </div>
             </section>
 
+            {/* Investment Portfolio Overview */}
+            <section className="mt-8 rounded-2xl border border-gray-100 bg-white p-6 shadow-sm">
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <div>
+                  <p className="text-sm font-medium text-green-600">
+                    INVESTMENT TRACKER
+                  </p>
+                  <h3 className="mt-1 text-2xl font-bold text-gray-900">
+                    Investment Portfolio
+                  </h3>
+                  <p className="mt-1 text-sm text-gray-500">
+                    Track invested amount, current value and returns.
+                  </p>
+                </div>
+                <a
+                  href="/investments"
+                  className="rounded-lg bg-green-600 px-5 py-3 text-sm font-semibold text-white hover:bg-green-700"
+                >
+                  Manage Investments
+                </a>
+              </div>
+
+              <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
+                <div className="rounded-xl bg-blue-50 p-5">
+                  <p className="text-sm text-blue-700">Total Invested</p>
+                  <p className="mt-2 text-xl font-bold text-blue-800">
+                    {formatCurrency(investmentSummary?.totalInvested)}
+                  </p>
+                </div>
+                <div className="rounded-xl bg-green-50 p-5">
+                  <p className="text-sm text-green-700">Current Value</p>
+                  <p className="mt-2 text-xl font-bold text-green-800">
+                    {formatCurrency(investmentSummary?.currentValue)}
+                  </p>
+                </div>
+                <div className="rounded-xl bg-purple-50 p-5">
+                  <p className="text-sm text-purple-700">Profit / Loss</p>
+                  <p className="mt-2 text-xl font-bold text-purple-800">
+                    {formatCurrency(investmentSummary?.profitLoss)}
+                  </p>
+                  <p className="mt-1 text-xs text-purple-700">
+                    {Number(investmentSummary?.returnPercentage || 0).toFixed(2)}% return
+                  </p>
+                </div>
+              </div>
+            </section>
             {/* Management Links */}
             <section className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-2">
               {[
@@ -359,35 +410,35 @@ const Dashboard = () => {
                   title: "Income Management",
                   description: "Add, view, edit and manage your income records.",
                   link: "/income",
-                  button: "Manage Income →",
+                  button: "Manage Income â†’",
                   color: "bg-green-600 hover:bg-green-700",
                 },
                 {
                   title: "Expense Management",
                   description: "Add, view, edit and manage your expenses.",
                   link: "/expense",
-                  button: "Manage Expenses →",
+                  button: "Manage Expenses â†’",
                   color: "bg-red-600 hover:bg-red-700",
                 },
                 {
                   title: "Habit Management",
                   description: "Create daily habits and track your consistency.",
                   link: "/habits",
-                  button: "Manage Habits →",
+                  button: "Manage Habits â†’",
                   color: "bg-green-600 hover:bg-green-700",
                 },
                 {
                   title: "Financial Goals Management",
                   description: "Set savings targets and track your financial goals.",
                   link: "/goals",
-                  button: "Manage Financial Goals →",
+                  button: "Manage Financial Goals â†’",
                   color: "bg-blue-600 hover:bg-blue-700",
                 },
                 {
                   title: "Asset Management",
                   description: "Track cash, bank balance, stocks, gold and property.",
                   link: "/assets",
-                  button: "Manage Assets →",
+                  button: "Manage Assets â†’",
                   color: "bg-green-600 hover:bg-green-700",
                 },
               ].map((card) => (
@@ -432,3 +483,4 @@ const Dashboard = () => {
 };
 
 export default Dashboard;
+
