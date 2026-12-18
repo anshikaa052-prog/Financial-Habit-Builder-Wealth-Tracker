@@ -1,4 +1,3 @@
-
 import { Routes, Route, Navigate } from "react-router-dom";
 
 import Login from "./pages/Login";
@@ -12,13 +11,18 @@ import Goals from "./pages/Goals";
 import Assets from "./pages/Assets";
 import NetWorth from "./pages/NetWorth";
 import Investment from "./pages/Investment";
+import Reports from "./pages/Reports";
+import Notifications from "./pages/Notifications";
+import Feedback from "./pages/Feedback";
+import AdminFeedback from "./pages/AdminFeedback";
+
 import ProtectedRoute from "./routes/ProtectedRoute";
+import AdminRoute from "./routes/AdminRoute";
 
 function App() {
   return (
     <Routes>
       <Route path="/" element={<Navigate to="/login" replace />} />
-
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
 
@@ -32,6 +36,16 @@ function App() {
         <Route path="/assets" element={<Assets />} />
         <Route path="/net-worth" element={<NetWorth />} />
         <Route path="/investments" element={<Investment />} />
+        <Route path="/reports" element={<Reports />} />
+        <Route path="/notifications" element={<Notifications />} />
+        <Route path="/feedback" element={<Feedback />} />
+
+        <Route element={<AdminRoute />}>
+          <Route
+            path="/admin/feedback"
+            element={<AdminFeedback />}
+          />
+        </Route>
       </Route>
 
       <Route path="*" element={<Navigate to="/login" replace />} />

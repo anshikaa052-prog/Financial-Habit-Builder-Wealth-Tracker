@@ -1,5 +1,5 @@
-
 const Goal = require("../models/Goal");
+const Notification = require("../models/Notification");
 
 const addGoal = async (req, res) => {
   try {
@@ -33,6 +33,22 @@ const addGoal = async (req, res) => {
       deadline: dueDate,
       status: current >= target ? "completed" : "active",
     });
+
+    await Notification.create({
+      user: req.user._id,
+      title: "New Financial Goal",
+      message: `Your goal "${goal.title}" has been created successfully.`,
+      type: "goal",
+    });
+
+    if (goal.status === "completed") {
+      await Notification.create({
+        user: req.user._id,
+        title: "Goal Completed!",
+        message: `Congratulations! You have achieved "${goal.title}".`,
+        type: "goal",
+      });
+    }
 
     res.status(201).json({
       success: true,
@@ -71,6 +87,8 @@ const updateGoal = async (req, res) => {
         message: "Goal not found.",
       });
     }
+
+    const wasCompleted = goal.status === "completed";
 
     if (title !== undefined) {
       if (!title.trim()) {
@@ -127,6 +145,15 @@ const updateGoal = async (req, res) => {
 
     await goal.save();
 
+    if (!wasCompleted && goal.status === "completed") {
+      await Notification.create({
+        user: req.user._id,
+        title: "Goal Completed!",
+        message: `Congratulations! You have achieved "${goal.title}".`,
+        type: "goal",
+      });
+    }
+
     res.status(200).json({
       success: true,
       message: "Goal updated successfully.",
@@ -181,6 +208,15 @@ const contributeToGoal = async (req, res) => {
     }
 
     await goal.save();
+
+    if (goal.status === "completed") {
+      await Notification.create({
+        user: req.user._id,
+        title: "Goal Completed!",
+        message: `Congratulations! You have achieved "${goal.title}".`,
+        type: "goal",
+      });
+    }
 
     res.status(200).json({
       success: true,

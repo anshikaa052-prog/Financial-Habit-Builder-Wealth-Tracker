@@ -1,9 +1,7 @@
-
 const Expense = require("../models/Expense");
+const Notification = require("../models/Notification");
 
-// @desc    Add new expense
-// @route   POST /api/expense
-// @access  Private
+// Add new expense
 const addExpense = async (req, res) => {
   try {
     const { title, amount, category, date, paymentMethod, description } = req.body;
@@ -32,6 +30,13 @@ const addExpense = async (req, res) => {
       description,
     });
 
+    await Notification.create({
+      user: req.user._id,
+      title: "New Expense Added",
+      message: `Your expense "${title}" of ?${Number(amount).toLocaleString("en-IN")} has been recorded.`,
+      type: "expense",
+    });
+
     res.status(201).json({
       success: true,
       message: "Expense added successfully.",
@@ -45,9 +50,7 @@ const addExpense = async (req, res) => {
   }
 };
 
-// @desc    Get all user expenses
-// @route   GET /api/expense
-// @access  Private
+// Get all user expenses
 const getExpenses = async (req, res) => {
   try {
     const expenses = await Expense.find({
@@ -67,9 +70,7 @@ const getExpenses = async (req, res) => {
   }
 };
 
-// @desc    Update expense
-// @route   PUT /api/expense/:id
-// @access  Private
+// Update expense
 const updateExpense = async (req, res) => {
   try {
     const expense = await Expense.findOne({
@@ -117,9 +118,7 @@ const updateExpense = async (req, res) => {
   }
 };
 
-// @desc    Delete expense
-// @route   DELETE /api/expense/:id
-// @access  Private
+// Delete expense
 const deleteExpense = async (req, res) => {
   try {
     const expense = await Expense.findOneAndDelete({

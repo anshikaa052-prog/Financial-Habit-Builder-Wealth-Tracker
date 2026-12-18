@@ -1,7 +1,8 @@
-﻿
+
 import { useEffect, useState } from "react";
 import { useAuth } from "../context/AuthContext";
 import api from "../services/api";
+import InvestmentAnalytics from "../components/InvestmentAnalytics";
 
 const Dashboard = () => {
   const { user, logout } = useAuth();
@@ -10,8 +11,10 @@ const Dashboard = () => {
   const [summary, setSummary] = useState(null);
   const [netWorth, setNetWorth] = useState(null);
   const [investmentSummary, setInvestmentSummary] = useState(null);
+  const [investments, setInvestments] = useState([]);
   const [loading, setLoading] = useState(true);
   const [summaryError, setSummaryError] = useState("");
+  const [unreadCount, setUnreadCount] = useState(0);
 
   useEffect(() => {
     const fetchDashboardData = async () => {
@@ -21,6 +24,7 @@ const Dashboard = () => {
           api.get("/summary/monthly"),
           api.get("/net-worth/overview"),
           api.get("/investments"),
+          api.get("/notifications"),
         ]);
 
         if (results[0].status === "fulfilled") {
@@ -36,8 +40,14 @@ const Dashboard = () => {
         if (results[2].status === "fulfilled") {
           setNetWorth(results[2].value.data.summary);
         }
+
         if (results[3].status === "fulfilled") {
           setInvestmentSummary(results[3].value.data.summary);
+          setInvestments(results[3].value.data.investments || []);
+        }
+
+        if (results[4].status === "fulfilled") {
+          setUnreadCount(results[4].value.data.unreadCount || 0);
         }
       } catch (error) {
         console.error("Dashboard fetch failed:", error);
@@ -107,6 +117,18 @@ const Dashboard = () => {
           </h1>
 
           <div className="flex items-center gap-4">
+            <a
+              href="/notifications"
+              className="relative rounded-lg border border-gray-200 px-3 py-2 text-lg hover:bg-gray-50"
+              aria-label="Notifications"
+            >
+              <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" /><path d="M10 21h4" /></svg>
+              {unreadCount > 0 && (
+                <span className="absolute -right-2 -top-2 flex h-5 min-w-5 items-center justify-center rounded-full bg-red-600 px-1 text-xs font-bold text-white">
+                  {unreadCount > 99 ? "99+" : unreadCount}
+                </span>
+              )}
+            </a>
             <span className="hidden text-sm text-gray-600 sm:block">
               {user?.name}
             </span>
@@ -329,7 +351,7 @@ const Dashboard = () => {
                   href="/net-worth"
                   className="rounded-lg bg-green-600 px-5 py-3 text-sm font-semibold text-white hover:bg-green-700"
                 >
-                  Manage Net Worth â†’
+                  Manage Net Worth ?
                 </a>
               </div>
 
@@ -386,12 +408,14 @@ const Dashboard = () => {
                     {formatCurrency(investmentSummary?.totalInvested)}
                   </p>
                 </div>
+
                 <div className="rounded-xl bg-green-50 p-5">
                   <p className="text-sm text-green-700">Current Value</p>
                   <p className="mt-2 text-xl font-bold text-green-800">
                     {formatCurrency(investmentSummary?.currentValue)}
                   </p>
                 </div>
+
                 <div className="rounded-xl bg-purple-50 p-5">
                   <p className="text-sm text-purple-700">Profit / Loss</p>
                   <p className="mt-2 text-xl font-bold text-purple-800">
@@ -403,6 +427,10 @@ const Dashboard = () => {
                 </div>
               </div>
             </section>
+
+            {/* Investment Analytics Charts */}
+            <InvestmentAnalytics investments={investments} />
+
             {/* Management Links */}
             <section className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-2">
               {[
@@ -410,37 +438,63 @@ const Dashboard = () => {
                   title: "Income Management",
                   description: "Add, view, edit and manage your income records.",
                   link: "/income",
-                  button: "Manage Income â†’",
+                  button: "Manage Income ?",
                   color: "bg-green-600 hover:bg-green-700",
                 },
                 {
                   title: "Expense Management",
                   description: "Add, view, edit and manage your expenses.",
                   link: "/expense",
-                  button: "Manage Expenses â†’",
+                  button: "Manage Expenses ?",
                   color: "bg-red-600 hover:bg-red-700",
                 },
                 {
                   title: "Habit Management",
                   description: "Create daily habits and track your consistency.",
                   link: "/habits",
-                  button: "Manage Habits â†’",
+                  button: "Manage Habits ?",
                   color: "bg-green-600 hover:bg-green-700",
                 },
                 {
                   title: "Financial Goals Management",
                   description: "Set savings targets and track your financial goals.",
                   link: "/goals",
-                  button: "Manage Financial Goals â†’",
+                  button: "Manage Financial Goals ?",
                   color: "bg-blue-600 hover:bg-blue-700",
                 },
                 {
                   title: "Asset Management",
                   description: "Track cash, bank balance, stocks, gold and property.",
                   link: "/assets",
-                  button: "Manage Assets â†’",
+                  button: "Manage Assets ?",
                   color: "bg-green-600 hover:bg-green-700",
                 },
+                {
+                  title: "User Feedback",
+                  description: "Share your experience, suggestions and rate WealthTrack.",
+                  link: "/feedback",
+                  button: "Share Feedback",
+                  color: "bg-amber-500 hover:bg-amber-600",
+                },
+                {
+  title: "Financial Reports",
+  description: "View income, expenses, savings and investment reports. Export your financial data as CSV.",
+  link: "/reports",
+  button: "View Financial Reports ?",
+  color: "bg-purple-600 hover:bg-purple-700",
+},
+                ...(user?.role === "admin"
+                  ? [
+                      {
+                        title: "Admin Feedback Management",
+                        description: "Review user feedback and manage its status.",
+                        link: "/admin/feedback",
+                        button: "Manage User Feedback",
+                        color: "bg-indigo-600 hover:bg-indigo-700",
+                      },
+                    ]
+                  : []),
+
               ].map((card) => (
                 <div
                   key={card.title}
@@ -483,4 +537,6 @@ const Dashboard = () => {
 };
 
 export default Dashboard;
+
+
 

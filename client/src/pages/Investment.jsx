@@ -1,6 +1,7 @@
 
 import { useEffect, useState } from "react";
 import api from "../services/api";
+import InvestmentAnalytics from "../components/InvestmentAnalytics";
 
 const initialForm = {
   name: "",
@@ -128,6 +129,7 @@ const Investment = () => {
 
   const handleEdit = (investment) => {
     setEditingId(investment._id);
+
     setForm({
       name: investment.name,
       type: investment.type,
@@ -193,6 +195,8 @@ const Investment = () => {
   return (
     <div className="min-h-screen bg-gray-50 px-4 py-8 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-7xl">
+
+        {/* Header */}
         <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
           <div>
             <p className="text-sm font-semibold text-green-600">
@@ -214,6 +218,7 @@ const Investment = () => {
           </a>
         </div>
 
+        {/* Messages */}
         {error && (
           <div className="mb-5 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700">
             {error}
@@ -280,6 +285,9 @@ const Investment = () => {
                 </div>
               ))}
             </section>
+
+            {/* Investment Analytics */}
+            <InvestmentAnalytics investments={investments} />
 
             {/* Investment Form */}
             <section className="mb-8 rounded-2xl border border-gray-100 bg-white p-6 shadow-sm">
