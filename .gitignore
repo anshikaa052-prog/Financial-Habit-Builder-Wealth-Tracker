@@ -7,3 +7,6 @@ build/
 coverage/
 
 *.day21-backup
+
+*.day23-backup
+*.day23-backup.*

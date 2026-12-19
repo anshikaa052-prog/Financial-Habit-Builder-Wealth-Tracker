@@ -1,5 +1,6 @@
 const express = require("express");
 const cors = require("cors");
+const helmet = require("helmet");
 const mongoose = require("mongoose");
 require("dotenv").config();
 
@@ -21,8 +22,33 @@ const userRoutes = require("./routes/userRoutes");
 
 const app = express();
 
-app.use(cors());
-app.use(express.json());
+// Trust one reverse proxy for accurate client IP detection.
+app.set("trust proxy", 1);
+
+if (!process.env.JWT_SECRET) {
+  throw new Error("JWT_SECRET is missing from server environment.");
+}
+
+app.use(helmet());
+
+const allowedOrigins = [
+  "http://localhost:5173",
+  process.env.CLIENT_URL,
+].filter(Boolean);
+
+app.use(
+  cors({
+    origin: (origin, callback) => {
+      if (!origin || allowedOrigins.includes(origin)) {
+        return callback(null, true);
+      }
+      return callback(new Error("Origin not allowed by CORS."));
+    },
+    credentials: true,
+  })
+);
+
+app.use(express.json({ limit: "10kb" }));
 
 app.get("/api/health", (req, res) => {
   res.status(200).json({
@@ -49,6 +75,50 @@ app.use("/api/notifications", notificationRoutes);
 app.use("/api/feedback", feedbackRoutes);
 app.use("/api/users", userRoutes);
 
+app.use((req, res) => {
+  res.status(404).json({
+    success: false,
+    message: "API endpoint not found.",
+  });
+});
+
+app.use((error, req, res, next) => {
+  if (res.headersSent) {
+    return next(error);
+  }
+
+  console.error("API Error:", error.message);
+
+  if (error.message === "Origin not allowed by CORS.") {
+    return res.status(403).json({
+      success: false,
+      message: "Request origin is not allowed.",
+    });
+  }
+
+  if (error.type === "entity.too.large") {
+    return res.status(413).json({
+      success: false,
+      message: "Request body is too large.",
+    });
+  }
+
+  if (error instanceof SyntaxError && error.status === 400) {
+    return res.status(400).json({
+      success: false,
+      message: "Invalid JSON request body.",
+    });
+  }
+
+  return res.status(error.status || 500).json({
+    success: false,
+    message:
+      error.status && error.status < 500
+        ? error.message
+        : "Internal server error.",
+  });
+});
+
 const PORT = process.env.PORT || 5000;
 
 const startServer = async () => {
@@ -59,4 +129,8 @@ const startServer = async () => {
   });
 };
 
-startServer();
+startServer().catch((error) => {
+  console.error("Server startup failed:", error.message);
+  process.exit(1);
+});
+

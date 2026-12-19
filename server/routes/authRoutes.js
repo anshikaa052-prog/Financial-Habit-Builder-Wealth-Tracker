@@ -1,4 +1,3 @@
-
 const express = require("express");
 
 const router = express.Router();
@@ -12,13 +11,15 @@ const {
 
 const { protect } = require("../middleware/authMiddleware");
 
-// Registration
-router.post("/register", registerUser);
+const {
+  loginLimiter,
+  registerLimiter,
+} = require("../middleware/securityMiddleware");
 
-// Login
-router.post("/login", loginUser);
+router.post("/register", registerLimiter, registerUser);
 
-// Get authenticated user
+router.post("/login", loginLimiter, loginUser);
+
 router.get("/me", protect, (req, res) => {
   res.status(200).json({
     success: true,
@@ -27,10 +28,8 @@ router.get("/me", protect, (req, res) => {
   });
 });
 
-// Get financial profile
 router.get("/profile", protect, getUserProfile);
 
-// Update financial profile
 router.put("/profile", protect, updateFinancialProfile);
 
 module.exports = router;
