@@ -16,6 +16,7 @@ import Notifications from "./pages/Notifications";
 import Feedback from "./pages/Feedback";
 import AdminFeedback from "./pages/AdminFeedback";
 import AdminUsers from "./pages/AdminUsers";
+import AdminAnalytics from "./pages/AdminAnalytics";
 
 import ProtectedRoute from "./routes/ProtectedRoute";
 import AdminRoute from "./routes/AdminRoute";
@@ -50,6 +51,10 @@ function App() {
             path="/admin/users"
             element={<AdminUsers />}
           />
+          <Route
+             path="/admin/analytics"
+             element={<AdminAnalytics />}
+/>
         </Route>
       </Route>
 

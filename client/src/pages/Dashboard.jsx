@@ -1,4 +1,4 @@
-
+﻿
 import { useEffect, useState } from "react";
 import { useAuth } from "../context/AuthContext";
 import api from "../services/api";
@@ -499,6 +499,14 @@ const Dashboard = () => {
                         button: "Manage Users",
                         color: "bg-blue-600 hover:bg-blue-700",
                       },
+                      {
+  title: "Admin Analytics",
+  description:
+    "Monitor user registrations, account status and growth trends.",
+  link: "/admin/analytics",
+  button: "View Analytics",
+  color: "bg-purple-600 hover:bg-purple-700",
+},
                     ]
                   : []),
 

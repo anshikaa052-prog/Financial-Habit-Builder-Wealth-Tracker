@@ -154,8 +154,146 @@ const deleteUser = async (req, res) => {
   }
 };
 
+
+
+// Get Admin User Analytics
+const getUserAnalytics = async (req, res) => {
+  try {
+    const now = new Date();
+
+    const todayStart = new Date(
+      now.getFullYear(),
+      now.getMonth(),
+      now.getDate()
+    );
+
+    const sevenDaysStart = new Date(todayStart);
+    sevenDaysStart.setDate(sevenDaysStart.getDate() - 6);
+
+    const thirtyDaysStart = new Date(todayStart);
+    thirtyDaysStart.setDate(thirtyDaysStart.getDate() - 29);
+
+    const monthStart = new Date(
+      Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 5, 1)
+    );
+
+    const [
+      totalUsers,
+      activeUsers,
+      blockedUsers,
+      adminUsers,
+      newUsersToday,
+      newUsersLast7Days,
+      newUsersLast30Days,
+      monthlyData,
+      recentUsers,
+    ] = await Promise.all([
+      User.countDocuments(),
+
+      User.countDocuments({
+        $or: [
+          { status: "active" },
+          { status: { $exists: false } },
+        ],
+      }),
+
+      User.countDocuments({ status: "blocked" }),
+
+      User.countDocuments({ role: "admin" }),
+
+      User.countDocuments({
+        createdAt: { $gte: todayStart },
+      }),
+
+      User.countDocuments({
+        createdAt: { $gte: sevenDaysStart },
+      }),
+
+      User.countDocuments({
+        createdAt: { $gte: thirtyDaysStart },
+      }),
+
+      User.aggregate([
+        {
+          $match: {
+            createdAt: { $gte: monthStart },
+          },
+        },
+        {
+          $group: {
+            _id: {
+              $dateToString: {
+                format: "%Y-%m",
+                date: "$createdAt",
+              },
+            },
+            registrations: { $sum: 1 },
+          },
+        },
+        { $sort: { _id: 1 } },
+      ]),
+
+      User.find()
+        .select("name email role status createdAt")
+        .sort({ createdAt: -1 })
+        .limit(5)
+        .lean(),
+    ]);
+
+    // Fill missing months with zero registrations
+    const monthlyRegistrations = [];
+
+    for (let i = 5; i >= 0; i--) {
+      const date = new Date(
+        Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - i, 1)
+      );
+
+      const key = `${date.getUTCFullYear()}-${String(
+        date.getUTCMonth() + 1
+      ).padStart(2, "0")}`;
+
+      const monthData = monthlyData.find(
+        (item) => item._id === key
+      );
+
+      monthlyRegistrations.push({
+        month: date.toLocaleString("en-US", {
+          month: "short",
+          timeZone: "UTC",
+        }),
+        registrations: monthData
+          ? monthData.registrations
+          : 0,
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      analytics: {
+        totalUsers,
+        activeUsers,
+        blockedUsers,
+        adminUsers,
+        newUsersToday,
+        newUsersLast7Days,
+        newUsersLast30Days,
+        monthlyRegistrations,
+        recentUsers,
+      },
+    });
+  } catch (error) {
+    console.error("User analytics error:", error);
+
+    return res.status(500).json({
+      success: false,
+      message: "Failed to fetch user analytics.",
+    });
+  }
+};
+
 module.exports = {
   getAllUsers,
   updateUserStatus,
   deleteUser,
+  getUserAnalytics,
 };
