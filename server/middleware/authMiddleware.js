@@ -32,6 +32,12 @@ const protect = async (req, res, next) => {
       });
     }
 
+    if (user.status === "blocked") {
+      return res.status(403).json({
+        success: false,
+        message: "Your account has been blocked. Please contact the administrator.",
+      });
+    }
     req.user = user;
 
     next();

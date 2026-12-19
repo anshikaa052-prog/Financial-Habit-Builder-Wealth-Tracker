@@ -1,4 +1,3 @@
-
 const mongoose = require("mongoose");
 
 const userSchema = new mongoose.Schema(
@@ -28,7 +27,12 @@ const userSchema = new mongoose.Schema(
       default: "user",
     },
 
-    // Financial Profile
+    status: {
+      type: String,
+      enum: ["active", "blocked"],
+      default: "active",
+    },
+
     age: {
       type: Number,
       min: 16,

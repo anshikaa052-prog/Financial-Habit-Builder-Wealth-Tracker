@@ -17,6 +17,7 @@ const investmentRoutes = require("./routes/investmentRoutes");
 const reportRoutes = require("./routes/reportRoutes");
 const notificationRoutes = require("./routes/notificationRoutes");
 const feedbackRoutes = require("./routes/feedbackRoutes");
+const userRoutes = require("./routes/userRoutes");
 
 const app = express();
 
@@ -46,6 +47,7 @@ app.use("/api/investments", investmentRoutes);
 app.use("/api/reports", reportRoutes);
 app.use("/api/notifications", notificationRoutes);
 app.use("/api/feedback", feedbackRoutes);
+app.use("/api/users", userRoutes);
 
 const PORT = process.env.PORT || 5000;
 

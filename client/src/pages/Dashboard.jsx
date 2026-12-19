@@ -492,6 +492,13 @@ const Dashboard = () => {
                         button: "Manage User Feedback",
                         color: "bg-indigo-600 hover:bg-indigo-700",
                       },
+                      {
+                        title: "Admin User Management",
+                        description: "View users, block accounts and manage registered users.",
+                        link: "/admin/users",
+                        button: "Manage Users",
+                        color: "bg-blue-600 hover:bg-blue-700",
+                      },
                     ]
                   : []),
 
