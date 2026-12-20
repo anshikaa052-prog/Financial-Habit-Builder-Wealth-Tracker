@@ -12,3 +12,5 @@ coverage/
 *.day23-backup.*
 
 *.day24-backup
+
+!**/.env.example
