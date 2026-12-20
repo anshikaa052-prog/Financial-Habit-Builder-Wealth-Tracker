@@ -31,4 +31,6 @@ const habitLogSchema = new mongoose.Schema(
   }
 );
 
+
+habitLogSchema.index({ habit: 1, user: 1, completedAt: -1 });
 module.exports = mongoose.model("HabitLog", habitLogSchema);

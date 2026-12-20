@@ -1,5 +1,5 @@
 import { Navigate, Outlet } from "react-router-dom";
-import { useAuth } from "../context/AuthContext";
+import { useAuth } from "../context/useAuth";
 
 const AdminRoute = () => {
   const { user, loading } = useAuth();
@@ -18,3 +18,4 @@ const AdminRoute = () => {
 };
 
 export default AdminRoute;
+

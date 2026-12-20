@@ -37,4 +37,6 @@ const incomeSchema = new mongoose.Schema(
   }
 );
 
+
+incomeSchema.index({ user: 1, date: -1 });
 module.exports = mongoose.model("Income", incomeSchema);

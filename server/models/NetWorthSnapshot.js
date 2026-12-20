@@ -36,6 +36,8 @@ const netWorthSnapshotSchema = new mongoose.Schema(
   }
 );
 
+
+netWorthSnapshotSchema.index({ user: 1, snapshotDate: -1 });
 module.exports = mongoose.model(
   "NetWorthSnapshot",
   netWorthSnapshotSchema

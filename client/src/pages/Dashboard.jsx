@@ -1,8 +1,9 @@
-﻿
-import { useEffect, useState } from "react";
-import { useAuth } from "../context/AuthContext";
+
+import { lazy, Suspense, useEffect, useState } from "react";
+import { useAuth } from "../context/useAuth";
 import api from "../services/api";
-import InvestmentAnalytics from "../components/InvestmentAnalytics";
+import { Link } from "react-router-dom";
+const InvestmentAnalytics = lazy(() => import("../components/InvestmentAnalytics"));
 
 const Dashboard = () => {
   const { user, logout } = useAuth();
@@ -117,8 +118,8 @@ const Dashboard = () => {
           </h1>
 
           <div className="flex items-center gap-4">
-            <a
-              href="/notifications"
+            <Link
+              to="/notifications"
               className="relative rounded-lg border border-gray-200 px-3 py-2 text-lg hover:bg-gray-50"
               aria-label="Notifications"
             >
@@ -128,7 +129,7 @@ const Dashboard = () => {
                   {unreadCount > 99 ? "99+" : unreadCount}
                 </span>
               )}
-            </a>
+            </Link>
             <span className="hidden text-sm text-gray-600 sm:block">
               {user?.name}
             </span>
@@ -347,12 +348,12 @@ const Dashboard = () => {
                   </p>
                 </div>
 
-                <a
-                  href="/net-worth"
+                <Link
+                  to="/net-worth"
                   className="rounded-lg bg-green-600 px-5 py-3 text-sm font-semibold text-white hover:bg-green-700"
                 >
                   Manage Net Worth ?
-                </a>
+                </Link>
               </div>
 
               <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
@@ -393,12 +394,12 @@ const Dashboard = () => {
                     Track invested amount, current value and returns.
                   </p>
                 </div>
-                <a
-                  href="/investments"
+                <Link
+                  to="/investments"
                   className="rounded-lg bg-green-600 px-5 py-3 text-sm font-semibold text-white hover:bg-green-700"
                 >
                   Manage Investments
-                </a>
+                </Link>
               </div>
 
               <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
@@ -429,7 +430,9 @@ const Dashboard = () => {
             </section>
 
             {/* Investment Analytics Charts */}
-            <InvestmentAnalytics investments={investments} />
+            <Suspense fallback={<div className="mt-8 rounded-xl bg-white p-6 text-center text-sm text-gray-500">Loading investment analytics...</div>}> 
+              <InvestmentAnalytics investments={investments} />
+            </Suspense>
 
             {/* Management Links */}
             <section className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-2">
@@ -521,12 +524,12 @@ const Dashboard = () => {
                   <p className="mt-1 text-sm text-gray-500">
                     {card.description}
                   </p>
-                  <a
-                    href={card.link}
+                  <Link
+                    to={card.link}
                     className={`mt-5 inline-block rounded-lg px-5 py-3 text-sm font-semibold text-white ${card.color}`}
                   >
                     {card.button}
-                  </a>
+                  </Link>
                 </div>
               ))}
             </section>
@@ -552,6 +555,8 @@ const Dashboard = () => {
 };
 
 export default Dashboard;
+
+
 
 
 

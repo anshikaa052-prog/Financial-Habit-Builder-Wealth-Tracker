@@ -43,4 +43,6 @@ const goalSchema = new mongoose.Schema(
   }
 );
 
+
+goalSchema.index({ user: 1, createdAt: -1 });
 module.exports = mongoose.model("Goal", goalSchema);

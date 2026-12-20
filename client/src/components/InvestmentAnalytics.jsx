@@ -1,4 +1,4 @@
-
+import { memo, useMemo } from "react";
 import {
   ResponsiveContainer,
   PieChart,
@@ -24,6 +24,8 @@ const COLORS = [
   "#64748B",
 ];
 
+const EMPTY_INVESTMENTS = [];
+
 const currency = (value) =>
   new Intl.NumberFormat("en-IN", {
     style: "currency",
@@ -31,71 +33,86 @@ const currency = (value) =>
     maximumFractionDigits: 0,
   }).format(Number(value || 0));
 
-const InvestmentAnalytics = ({ investments = [] }) => {
-  const typeMap = {};
+const InvestmentAnalytics = memo(({ investments = EMPTY_INVESTMENTS }) => {
+  const {
+    typeData,
+    allocationData,
+    performanceData,
+    bestInvestment,
+    totalProfitLoss,
+  } = useMemo(() => {
+    const typeMap = {};
 
-  investments.forEach((item) => {
-    const type = item.type || "Other";
+    investments.forEach((item) => {
+      const type = item.type || "Other";
 
-    if (!typeMap[type]) {
-      typeMap[type] = {
-        type,
-        invested: 0,
-        currentValue: 0,
-        profitLoss: 0,
-      };
-    }
+      if (!typeMap[type]) {
+        typeMap[type] = {
+          type,
+          invested: 0,
+          currentValue: 0,
+          profitLoss: 0,
+        };
+      }
 
-    const invested = Number(item.investedAmount || 0);
-    const current = Number(item.currentValue || 0);
-
-    typeMap[type].invested += invested;
-    typeMap[type].currentValue += current;
-    typeMap[type].profitLoss += current - invested;
-  });
-
-  const typeData = Object.values(typeMap);
-  const allocationData = typeData.filter(
-    (item) => item.currentValue > 0
-  );
-
-  const performanceData = investments.map((item) => ({
-    name:
-      item.name?.length > 14
-        ? `${item.name.slice(0, 14)}...`
-        : item.name || "Investment",
-    invested: Number(item.investedAmount || 0),
-    currentValue: Number(item.currentValue || 0),
-    profitLoss:
-      Number(item.currentValue || 0) -
-      Number(item.investedAmount || 0),
-  }));
-
-  const bestInvestment = [...investments]
-    .map((item) => {
       const invested = Number(item.investedAmount || 0);
       const current = Number(item.currentValue || 0);
 
-      return {
-        ...item,
-        profitLoss: current - invested,
-        returnPercentage:
-          invested > 0 ? ((current - invested) / invested) * 100 : 0,
-      };
-    })
-    .sort((a, b) => b.returnPercentage - a.returnPercentage)[0];
+      typeMap[type].invested += invested;
+      typeMap[type].currentValue += current;
+      typeMap[type].profitLoss += current - invested;
+    });
 
-  const totalCurrentValue = investments.reduce(
-    (total, item) => total + Number(item.currentValue || 0),
-    0
-  );
+    const typeData = Object.values(typeMap);
 
-  const totalInvested = investments.reduce(
-    (total, item) => total + Number(item.investedAmount || 0),
-    0
-  );
+    const allocationData = typeData.filter(
+      (item) => item.currentValue > 0
+    );
 
-  const totalProfitLoss = totalCurrentValue - totalInvested;
+    const performanceData = investments.map((item) => ({
+      name:
+        item.name?.length > 14
+          ? `${item.name.slice(0, 14)}...`
+          : item.name || "Investment",
+      invested: Number(item.investedAmount || 0),
+      currentValue: Number(item.currentValue || 0),
+      profitLoss:
+        Number(item.currentValue || 0) -
+        Number(item.investedAmount || 0),
+    }));
+
+    const bestInvestment = [...investments]
+      .map((item) => {
+        const invested = Number(item.investedAmount || 0);
+        const current = Number(item.currentValue || 0);
+
+        return {
+          ...item,
+          profitLoss: current - invested,
+          returnPercentage:
+            invested > 0 ? ((current - invested) / invested) * 100 : 0,
+        };
+      })
+      .sort((a, b) => b.returnPercentage - a.returnPercentage)[0];
+
+    const totalCurrentValue = investments.reduce(
+      (total, item) => total + Number(item.currentValue || 0),
+      0
+    );
+
+    const totalInvested = investments.reduce(
+      (total, item) => total + Number(item.investedAmount || 0),
+      0
+    );
+
+    return {
+      typeData,
+      allocationData,
+      performanceData,
+      bestInvestment,
+      totalProfitLoss: totalCurrentValue - totalInvested,
+    };
+  }, [investments]);
 
   if (investments.length === 0) {
     return (
@@ -323,6 +340,8 @@ const InvestmentAnalytics = ({ investments = [] }) => {
       )}
     </section>
   );
-};
+});
+
+InvestmentAnalytics.displayName = "InvestmentAnalytics";
 
 export default InvestmentAnalytics;

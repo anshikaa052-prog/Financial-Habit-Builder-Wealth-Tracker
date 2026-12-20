@@ -1,20 +1,11 @@
-
-import {
-  createContext,
-  useContext,
-  useEffect,
-  useState,
-} from "react";
-
+import { useEffect, useState } from "react";
+import AuthContext from "./AuthContext.js";
 import api from "../services/api";
-
-const AuthContext = createContext();
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  // Restore user session
   useEffect(() => {
     const fetchUser = async () => {
       const token = localStorage.getItem("token");
@@ -27,7 +18,7 @@ export const AuthProvider = ({ children }) => {
       try {
         const response = await api.get("/auth/me");
         setUser(response.data.user);
-      } catch (error) {
+      } catch {
         localStorage.removeItem("token");
         setUser(null);
       } finally {
@@ -38,7 +29,6 @@ export const AuthProvider = ({ children }) => {
     fetchUser();
   }, []);
 
-  // Login
   const login = async (email, password) => {
     const response = await api.post("/auth/login", {
       email,
@@ -51,7 +41,6 @@ export const AuthProvider = ({ children }) => {
     return response.data;
   };
 
-  // Register
   const register = async (name, email, password) => {
     const response = await api.post("/auth/register", {
       name,
@@ -62,19 +51,15 @@ export const AuthProvider = ({ children }) => {
     return response.data;
   };
 
-  // Logout
   const logout = () => {
     localStorage.removeItem("token");
     setUser(null);
   };
 
   return (
-    <AuthContext.Provider
-      value={{ user, loading, login, register, logout }}
-    >
+    <AuthContext.Provider value={{ user, loading, login, register, logout }}>
       {children}
     </AuthContext.Provider>
   );
 };
 
-export const useAuth = () => useContext(AuthContext);

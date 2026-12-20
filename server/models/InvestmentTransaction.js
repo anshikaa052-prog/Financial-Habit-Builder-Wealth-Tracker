@@ -40,6 +40,9 @@ const investmentTransactionSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
+
+investmentTransactionSchema.index({ user: 1, transactionDate: -1, createdAt: -1 });
+investmentTransactionSchema.index({ investment: 1, user: 1 });
 module.exports = mongoose.model(
   "InvestmentTransaction",
   investmentTransactionSchema

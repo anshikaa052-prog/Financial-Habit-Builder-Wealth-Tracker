@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import api from "../services/api";
 
 const getToday = () => new Date().toISOString().split("T")[0];
@@ -26,7 +26,7 @@ const Reports = () => {
       maximumFractionDigits: 2,
     }).format(Number(value || 0));
 
-  const fetchReport = async (start = startDate, end = endDate) => {
+  const fetchReport = useCallback(async (start = startDate, end = endDate) => {
     if (!start || !end) {
       setError("Please select both start and end dates.");
       return;
@@ -54,11 +54,11 @@ const Reports = () => {
     } finally {
       setLoading(false);
     }
-  };
+  }, [startDate, endDate]);
 
   useEffect(() => {
     fetchReport();
-  }, []);
+  }, [fetchReport]);
 
   const handleExport = async () => {
     try {
@@ -85,7 +85,7 @@ const Reports = () => {
       link.click();
       link.remove();
       window.URL.revokeObjectURL(url);
-    } catch (err) {
+    } catch {
       setError("Unable to export report. Please try again.");
     } finally {
       setExporting(false);
@@ -231,9 +231,7 @@ const Reports = () => {
             </button>
 
             <button
-              onClick={() => {
-                const today = getToday();
-                const first = new Date();
+              onClick={() => {                const first = new Date();
                 first.setDate(1);
                 first.setMonth(first.getMonth() - 1);
                 const last = new Date(new Date().getFullYear(), new Date().getMonth(), 0);
@@ -487,3 +485,8 @@ const Reports = () => {
 };
 
 export default Reports;
+
+
+
+
+
