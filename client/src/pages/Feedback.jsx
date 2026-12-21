@@ -209,7 +209,7 @@ function Feedback() {
               </p>
             ) : feedbackList.length === 0 ? (
               <div className="rounded-xl border border-dashed border-gray-300 py-12 text-center">
-                <div className="text-4xl">ÃƒÆ’Ã‚Â°Ãƒâ€¦Ã‚Â¸ÃƒÂ¢Ã¢â€šÂ¬Ã…â€œÃƒâ€šÃ‚Â</div>
+                <div className="text-4xl">{"\u{1F4AC}"}</div>
                 <h3 className="mt-3 font-semibold text-gray-800">
                   No feedback submitted yet
                 </h3>
